@@ -1,0 +1,103 @@
+# Spring Boot + Apache Camel: FakeStoreAPI Integration
+
+Este projeto é uma aplicação Spring Boot que utiliza o **Apache Camel** para consumir dados de uma API REST externa (FakeStoreAPI), realizar o processamento e persistir as informações em um banco de dados **PostgreSQL**. O gerenciamento do esquema do banco de dados é feito através do **Flyway**.
+
+## 🚀 Funcionalidades
+
+- **Consumo de APIs REST**: Integração com os endpoints de Produtos, Carrinhos e Usuários da [FakeStoreAPI](https://fakestoreapi.com/).
+- **Apache Camel Routes**: Utilização do Camel para orquestração de rotas, transformações de dados (unmarshal JSON) e persistência JPA.
+- **Persistência de Dados**: Armazenamento automático no PostgreSQL utilizando Spring Data JPA.
+- **Migrações com Flyway**: Controle de versão do banco de dados de forma automatizada.
+- **Configuração via .env**: Gerenciamento de variáveis de ambiente simplificado para desenvolvimento local e Docker.
+- **Docker Ready**: Configuração completa com `Dockerfile` e `docker-compose.yml`.
+
+## 🛠️ Tecnologias Utilizadas
+
+- **Java 21**
+- **Spring Boot 3.5.11**
+- **Apache Camel 4.8.0** (camel-spring-boot, camel-http, camel-jackson, camel-jpa)
+- **PostgreSQL**
+- **Flyway** (Migrations)
+- **Lombok**
+- **Dotenv Java**
+- **Maven**
+
+## 📋 Pré-requisitos
+
+Antes de começar, você precisará ter instalado em sua máquina:
+- [JDK 21](https://www.oracle.com/java/technologies/downloads/#java21)
+- [Maven 3.x](https://maven.apache.org/download.cgi)
+- [Docker](https://www.docker.com/products/docker-desktop/) (opcional, para rodar via containers)
+- [PostgreSQL](https://www.postgresql.org/download/) (caso prefira rodar localmente fora do Docker)
+
+## ⚙️ Configuração
+
+O projeto utiliza um arquivo `.env` para carregar as variáveis de ambiente necessárias. Crie um arquivo chamado `.env` na raiz do projeto com o seguinte conteúdo (ajuste conforme necessário):
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=spring_camel
+DB_USERNAME=seu_usuario
+DB_PASSWORD=sua_senha
+DB_URL=jdbc:postgresql://localhost:5432/spring_camel
+```
+
+As variáveis acima são referenciadas no arquivo `src/main/resources/application.yml`.
+
+## 🏃 Como Rodar
+
+### Opção 1: Via Maven (Local)
+
+1. Certifique-se de que o PostgreSQL está rodando e o banco de dados especificado no `.env` foi criado.
+2. Compile e execute o projeto:
+
+```bash
+./mvnw clean install
+./mvnw spring-boot:run
+```
+
+### Opção 2: Via Docker Compose
+
+O projeto já possui configuração para orquestrar a aplicação e o banco de dados PostgreSQL.
+
+1. Na raiz do projeto, execute:
+
+```bash
+docker-compose up --build
+```
+
+Isso iniciará:
+- Um container PostgreSQL na porta `5432`.
+- A aplicação Spring Boot na porta `8080`.
+
+## 📂 Estrutura das Rotas Camel
+
+As rotas estão definidas na classe `FakeStoreRoute` e executam as seguintes ações ao iniciar a aplicação:
+
+1.  **Produtos (`fetchProducts`)**: Consome `https://fakestoreapi.com/products`, converte o JSON para objetos `Product` e salva no banco.
+2.  **Carrinhos (`fetchCarts`)**: Consome `https://fakestoreapi.com/carts` com um pequeno atraso inicial, converte para objetos `Cart` (incluindo a lista interna de produtos) e salva no banco.
+3.  **Usuários (`fetchUsers`)**: Consome `https://fakestoreapi.com/users` com atraso inicial, mapeia endereços e geolocalização embutidos e salva no banco.
+
+As rotas utilizam o componente `timer` para serem acionadas automaticamente após a subida do contexto do Spring.
+
+## 🗄️ Banco de Dados
+
+As migrações do Flyway estão localizadas em `src/main/resources/db/migration/V1__Create_tables.sql`.
+
+As tabelas criadas são:
+- `product`: Armazena os dados dos produtos.
+- `cart`: Armazena as informações básicas do carrinho.
+- `cart_products`: Tabela de relacionamento para a lista de produtos dentro de cada carrinho (ElementCollection).
+- `users`: Armazena os dados dos usuários, incluindo campos de nome, endereço e geolocalização.
+
+## 🧪 Testes
+
+Para rodar os testes de carga de contexto e integridade:
+
+```bash
+./mvnw test
+```
+
+---
+Desenvolvido como um exemplo de integração entre Spring Boot e Apache Camel.

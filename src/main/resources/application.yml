@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: spring-camel
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/spring_camel}
+    username: ${DB_USERNAME:gmontinny}
+    password: ${DB_PASSWORD:Gmontinny2026}
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+server:
+  port: 8080
