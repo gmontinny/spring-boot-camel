@@ -11,6 +11,7 @@ Este projeto é uma aplicação Spring Boot que utiliza o **Apache Camel** para 
 - **Configuração via .env**: Gerenciamento de variáveis de ambiente simplificado para desenvolvimento local e Docker.
 - **Docker Ready**: Configuração completa com `Dockerfile` e `docker-compose.yml`.
 - **Kubernetes Ready**: Manifestos para orquestração da aplicação e banco de dados em clusters Kubernetes.
+- **Terraform Multicloud**: Infraestrutura como Código (IaC) para provisionar clusters Kubernetes na GCP (GKE), AWS (EKS) e Azure (AKS).
 
 ## 🛠️ Tecnologias Utilizadas
 
@@ -23,6 +24,7 @@ Este projeto é uma aplicação Spring Boot que utiliza o **Apache Camel** para 
 - **Dotenv Java**
 - **Maven**
 - **Kubernetes** (ConfigMap, Secret, PVC, Deployment, Service)
+- **Terraform** (GCP, AWS, Azure)
 
 ## 📋 Pré-requisitos
 
@@ -32,6 +34,7 @@ Antes de começar, você precisará ter instalado em sua máquina:
 - [Docker](https://www.docker.com/products/docker-desktop/) (opcional, para rodar via containers)
 - [PostgreSQL](https://www.postgresql.org/download/) (caso prefira rodar localmente fora do Docker)
 - [Kubectl](https://kubernetes.io/docs/tasks/tools/) e [Minikube](https://minikube.sigs.k8s.io/docs/start/) / [Kind](https://kind.sigs.k8s.io/docs/user/quick-start/) (opcional, para rodar via Kubernetes)
+- [Terraform](https://www.terraform.io/downloads.html) (opcional, para provisionar infraestrutura em nuvem)
 
 ## ⚙️ Configuração
 
@@ -134,6 +137,36 @@ Se estiver usando Minikube:
 ```bash
 minikube service spring-camel-app
 ```
+
+### Opção 4: Via Terraform (GCP / AWS / Azure)
+
+O projeto fornece configurações do Terraform para provisionar clusters Kubernetes gerenciados nos principais provedores de nuvem.
+
+#### Google Cloud Platform (GKE)
+1. Acesse o diretório: `cd terraform/gcp`
+2. Inicialize e aplique:
+```bash
+terraform init
+terraform apply -var="project_id=seu-projeto-id"
+```
+
+#### Amazon Web Services (EKS)
+1. Acesse o diretório: `cd terraform/aws`
+2. Inicialize e aplique:
+```bash
+terraform init
+terraform apply
+```
+
+#### Microsoft Azure (AKS)
+1. Acesse o diretório: `cd terraform/azure`
+2. Inicialize e aplique:
+```bash
+terraform init
+terraform apply
+```
+
+*Nota: Após provisionar o cluster, você deve configurar o `kubectl` para apontar para o novo cluster e aplicar os manifestos da pasta `k8s/`.*
 
 ---
 Desenvolvido como um exemplo de integração entre Spring Boot e Apache Camel.
