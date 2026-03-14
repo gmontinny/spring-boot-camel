@@ -4,7 +4,7 @@ Este projeto é uma aplicação Spring Boot que utiliza o **Apache Camel** para 
 
 ## 🚀 Funcionalidades
 
-- **Consumo de APIs REST**: Integração com os endpoints de Produtos, Carrinhos e Usuários da [FakeStoreAPI](https://fakestoreapi.com/).
+- **Consumo de APIs REST e SOAP**: Integração com a FakeStoreAPI (REST) e CountryInfoService (SOAP).
 - **Apache Camel Routes**: Utilização do Camel para orquestração de rotas, transformações de dados (unmarshal JSON) e persistência JPA.
 - **Persistência de Dados**: Armazenamento automático no PostgreSQL utilizando Spring Data JPA.
 - **Migrações com Flyway**: Controle de versão do banco de dados de forma automatizada.
@@ -15,7 +15,7 @@ Este projeto é uma aplicação Spring Boot que utiliza o **Apache Camel** para 
 
 - **Java 21**
 - **Spring Boot 3.5.11**
-- **Apache Camel 4.8.0** (camel-spring-boot, camel-http, camel-jackson, camel-jpa)
+- **Apache Camel 4.8.0** (camel-spring-boot, camel-http, camel-jackson, camel-jpa, camel-jaxb)
 - **PostgreSQL**
 - **Flyway** (Migrations)
 - **Lombok**
@@ -73,23 +73,25 @@ Isso iniciará:
 
 ## 📂 Estrutura das Rotas Camel
 
-As rotas estão definidas na classe `FakeStoreRoute` e executam as seguintes ações ao iniciar a aplicação:
+As rotas estão definidas nas classes `FakeStoreRoute` e `CountrySoapRoute`, executando as seguintes ações ao iniciar a aplicação:
 
 1.  **Produtos (`fetchProducts`)**: Consome `https://fakestoreapi.com/products`, converte o JSON para objetos `Product` e salva no banco.
 2.  **Carrinhos (`fetchCarts`)**: Consome `https://fakestoreapi.com/carts` com um pequeno atraso inicial, converte para objetos `Cart` (incluindo a lista interna de produtos) e salva no banco.
 3.  **Usuários (`fetchUsers`)**: Consome `https://fakestoreapi.com/users` com atraso inicial, mapeia endereços e geolocalização embutidos e salva no banco.
+4.  **Países (`fetchCountriesSoap`)**: Consome um serviço SOAP (`http://webservices.oorsprong.org/websamples.countryinfo/CountryInfoService.wso`), processa o XML usando XPath com Namespaces e persiste os objetos `Country` no banco.
 
 As rotas utilizam o componente `timer` para serem acionadas automaticamente após a subida do contexto do Spring.
 
 ## 🗄️ Banco de Dados
 
-As migrações do Flyway estão localizadas em `src/main/resources/db/migration/V1__Create_tables.sql`.
+As migrações do Flyway estão localizadas em `src/main/resources/db/migration/`.
 
 As tabelas criadas são:
 - `product`: Armazena os dados dos produtos.
 - `cart`: Armazena as informações básicas do carrinho.
 - `cart_products`: Tabela de relacionamento para a lista de produtos dentro de cada carrinho (ElementCollection).
 - `users`: Armazena os dados dos usuários, incluindo campos de nome, endereço e geolocalização.
+- `countries`: Armazena os dados dos países (Código ISO e Nome).
 
 ## 🧪 Testes
 
