@@ -10,6 +10,7 @@ Este projeto é uma aplicação Spring Boot que utiliza o **Apache Camel** para 
 - **Migrações com Flyway**: Controle de versão do banco de dados de forma automatizada.
 - **Configuração via .env**: Gerenciamento de variáveis de ambiente simplificado para desenvolvimento local e Docker.
 - **Docker Ready**: Configuração completa com `Dockerfile` e `docker-compose.yml`.
+- **Kubernetes Ready**: Manifestos para orquestração da aplicação e banco de dados em clusters Kubernetes.
 
 ## 🛠️ Tecnologias Utilizadas
 
@@ -21,6 +22,7 @@ Este projeto é uma aplicação Spring Boot que utiliza o **Apache Camel** para 
 - **Lombok**
 - **Dotenv Java**
 - **Maven**
+- **Kubernetes** (ConfigMap, Secret, PVC, Deployment, Service)
 
 ## 📋 Pré-requisitos
 
@@ -29,6 +31,7 @@ Antes de começar, você precisará ter instalado em sua máquina:
 - [Maven 3.x](https://maven.apache.org/download.cgi)
 - [Docker](https://www.docker.com/products/docker-desktop/) (opcional, para rodar via containers)
 - [PostgreSQL](https://www.postgresql.org/download/) (caso prefira rodar localmente fora do Docker)
+- [Kubectl](https://kubernetes.io/docs/tasks/tools/) e [Minikube](https://minikube.sigs.k8s.io/docs/start/) / [Kind](https://kind.sigs.k8s.io/docs/user/quick-start/) (opcional, para rodar via Kubernetes)
 
 ## ⚙️ Configuração
 
@@ -99,6 +102,37 @@ Para rodar os testes de carga de contexto e integridade:
 
 ```bash
 ./mvnw test
+```
+
+### Opção 3: Via Kubernetes (Minikube / Kind)
+
+Os manifestos do Kubernetes estão localizados no diretório `k8s/`.
+
+1. Aplique as configurações e segredos:
+```bash
+kubectl apply -f k8s/postgres-config.yaml
+```
+
+2. Inicie o banco de dados PostgreSQL:
+```bash
+kubectl apply -f k8s/postgres-deployment.yaml
+```
+
+3. (Opcional) Construa a imagem da aplicação localmente (se estiver usando Minikube):
+```bash
+eval $(minikube docker-env)
+docker build -t spring-camel-app:latest .
+```
+
+4. Inicie a aplicação Spring Camel:
+```bash
+kubectl apply -f k8s/app-deployment.yaml
+```
+
+5. Acesse a aplicação:
+Se estiver usando Minikube:
+```bash
+minikube service spring-camel-app
 ```
 
 ---
